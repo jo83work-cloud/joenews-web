@@ -1,0 +1,282 @@
+{
+  "title": "Joe's News",
+  "perSection": 5,
+  "hidePromos": true,
+  "maxAgeHours": 48,
+  "sections": [
+    {
+      "id": "tech",
+      "title": "Technology",
+      "emoji": "💻",
+      "color": "#5B8FC7",
+      "feeds": [
+        {
+          "name": "The Register",
+          "url": "https://www.theregister.com/headlines.atom"
+        },
+        {
+          "name": "LWN.net",
+          "url": "https://lwn.net/headlines/rss"
+        },
+        {
+          "name": "Ars Technica",
+          "url": "https://feeds.arstechnica.com/arstechnica/index"
+        },
+        {
+          "name": "The Verge",
+          "url": "https://www.theverge.com/rss/index.xml"
+        },
+        {
+          "name": "TechCrunch",
+          "url": "https://techcrunch.com/feed/"
+        },
+        {
+          "name": "Hacker News",
+          "url": "https://hnrss.org/frontpage"
+        },
+        {
+          "name": "Google News · Technology",
+          "gnews": "topic",
+          "region": "US",
+          "lang": "en",
+          "q": "TECHNOLOGY"
+        }
+      ]
+    },
+    {
+      "id": "infra",
+      "title": "Infrastructure & Cloud",
+      "emoji": "🖥️",
+      "color": "#4F7C8A",
+      "feeds": [
+        {
+          "name": "Red Hat Blog",
+          "url": "https://www.redhat.com/en/rss/blog"
+        },
+        {
+          "name": "Kubernetes Blog",
+          "url": "https://kubernetes.io/feed.xml"
+        },
+        {
+          "name": "The New Stack",
+          "url": "https://thenewstack.io/feed/"
+        },
+        {
+          "name": "Phoronix",
+          "url": "https://www.phoronix.com/rss.php"
+        },
+        {
+          "name": "OpenInfra / OpenStack",
+          "gnews": "site",
+          "region": "US",
+          "lang": "en",
+          "q": "openinfra.org"
+        },
+        {
+          "name": "Data Center Dynamics",
+          "gnews": "site",
+          "region": "GB",
+          "lang": "en",
+          "q": "datacenterdynamics.com"
+        },
+        {
+          "name": "RHEL · Ansible · OpenShift",
+          "gnews": "search",
+          "region": "US",
+          "lang": "en",
+          "q": "RHEL OR \"Red Hat\" OR Ansible OR OpenShift"
+        },
+        {
+          "name": "VMware · OpenStack · Kubernetes",
+          "gnews": "search",
+          "region": "US",
+          "lang": "en",
+          "q": "\"VMware\" Broadcom OR OpenStack OR Kubernetes"
+        },
+        {
+          "name": "Platform engineering",
+          "gnews": "search",
+          "region": "US",
+          "lang": "en",
+          "q": "\"platform engineering\" OR \"infrastructure as code\" OR \"private cloud\""
+        }
+      ]
+    },
+    {
+      "id": "telecom",
+      "title": "Telecom & Proximus",
+      "emoji": "📡",
+      "color": "#7E5BB5",
+      "feeds": [
+        {
+          "name": "Proximus",
+          "gnews": "search",
+          "region": "BE",
+          "lang": "en",
+          "q": "Proximus OR \"Proximus Global\" OR Scarlet"
+        },
+        {
+          "name": "Proximus newsroom",
+          "gnews": "site",
+          "region": "BE",
+          "lang": "en",
+          "q": "proximus.com"
+        },
+        {
+          "name": "Belgian telecom",
+          "gnews": "search",
+          "region": "BE",
+          "lang": "en",
+          "q": "Telenet OR \"Orange Belgium\" OR \"Digi Belgium\" OR BIPT"
+        },
+        {
+          "name": "Telecompaper",
+          "gnews": "site",
+          "region": "GB",
+          "lang": "en",
+          "q": "telecompaper.com"
+        },
+        {
+          "name": "Light Reading",
+          "gnews": "site",
+          "region": "US",
+          "lang": "en",
+          "q": "lightreading.com"
+        },
+        {
+          "name": "EU telecom & 5G",
+          "gnews": "search",
+          "region": "GB",
+          "lang": "en",
+          "q": "telecom operator 5G OR \"fibre rollout\" Europe"
+        }
+      ]
+    },
+    {
+      "id": "belgium",
+      "title": "Belgium",
+      "emoji": "🇧🇪",
+      "color": "#E0A33E",
+      "feeds": [
+        {
+          "name": "The Brussels Times",
+          "gnews": "site",
+          "region": "BE",
+          "lang": "en",
+          "q": "brusselstimes.com"
+        },
+        {
+          "name": "Belga News Agency",
+          "gnews": "site",
+          "region": "BE",
+          "lang": "en",
+          "q": "belganewsagency.eu"
+        },
+        {
+          "name": "The Bulletin",
+          "url": "https://www.thebulletin.be/rss.xml"
+        },
+        {
+          "name": "Google News · Belgium",
+          "gnews": "search",
+          "region": "BE",
+          "lang": "en",
+          "q": "Belgium OR Brussels OR Flanders OR Wallonia"
+        }
+      ]
+    },
+    {
+      "id": "europe",
+      "title": "Europe",
+      "emoji": "🇪🇺",
+      "color": "#8C7BC6",
+      "feeds": [
+        {
+          "name": "BBC Europe",
+          "url": "https://feeds.bbci.co.uk/news/world/europe/rss.xml"
+        },
+        {
+          "name": "Politico Europe",
+          "url": "https://www.politico.eu/feed/"
+        },
+        {
+          "name": "France 24 Europe",
+          "url": "https://www.france24.com/en/europe/rss"
+        },
+        {
+          "name": "Euronews",
+          "url": "https://www.euronews.com/rss?level=theme&name=news"
+        },
+        {
+          "name": "Euractiv",
+          "gnews": "site",
+          "region": "GB",
+          "lang": "en",
+          "q": "euractiv.com"
+        },
+        {
+          "name": "Google News · Europe/EU",
+          "gnews": "search",
+          "region": "GB",
+          "lang": "en",
+          "q": "Europe OR \"European Union\""
+        }
+      ]
+    },
+    {
+      "id": "tamilnadu",
+      "title": "Tamil Nadu",
+      "emoji": "🛕",
+      "color": "#D4892F",
+      "feeds": [
+        {
+          "name": "The Hindu – Tamil Nadu",
+          "url": "https://www.thehindu.com/news/national/tamil-nadu/feeder/default.rss"
+        },
+        {
+          "name": "DT Next",
+          "gnews": "site",
+          "region": "IN",
+          "lang": "en",
+          "q": "dtnext.in"
+        },
+        {
+          "name": "Google News · Tamil Nadu",
+          "gnews": "search",
+          "region": "IN",
+          "lang": "en",
+          "q": "\"Tamil Nadu\" OR Chennai"
+        }
+      ]
+    },
+    {
+      "id": "india",
+      "title": "India",
+      "emoji": "🇮🇳",
+      "color": "#5FA77E",
+      "feeds": [
+        {
+          "name": "The Hindu – National",
+          "url": "https://www.thehindu.com/news/national/feeder/default.rss"
+        },
+        {
+          "name": "Indian Express",
+          "url": "https://indianexpress.com/section/india/feed/"
+        },
+        {
+          "name": "ThePrint",
+          "gnews": "site",
+          "region": "IN",
+          "lang": "en",
+          "q": "theprint.in"
+        },
+        {
+          "name": "Google News · India",
+          "gnews": "top",
+          "region": "IN",
+          "lang": "en"
+        }
+      ]
+    }
+  ]
+}

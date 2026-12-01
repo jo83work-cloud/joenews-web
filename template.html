@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>__TITLE__</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📰</text></svg>">
+<style>
+  :root {
+    --bg: #FBF8F3; --surface: #FFFFFF; --text: #26272B; --muted: #6B6760; --line: #E6DFD4;
+    --primary: #3E6E8E; --primary-soft: #D7E7F3; --warm: #F8E6C8; --hot: #D9653B; --ok: #6FAE74;
+    --mix: 10%;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15171C; --surface: #1E2128; --text: #E6E3DE; --muted: #A9A49C; --line: #33363E;
+      --primary: #9CC3E0; --primary-soft: #26394A; --warm: #4E3A18; --hot: #F08A5D; --ok: #93C997;
+      --mix: 16%;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 20px 20px 60px; }
+  header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 1.55rem; font-weight: 650; }
+  header .sub { color: var(--muted); font-size: .9rem; }
+  header .grow { flex: 1; }
+  .pill { background: var(--warm); border-radius: 999px; padding: 4px 12px; font-weight: 600; }
+  button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--text);
+           border-radius: 12px; padding: 7px 12px; }
+  button:hover { border-color: var(--primary); }
+  .progress { background: var(--primary-soft); border-radius: 18px; padding: 14px 16px; margin: 18px 0 6px; }
+  .bar { height: 7px; background: color-mix(in srgb, var(--primary) 20%, transparent); border-radius: 4px; margin-top: 8px; overflow: hidden; }
+  .bar > div { height: 100%; background: var(--primary); width: 0; transition: width .3s; }
+  .small { font-size: .8rem; color: var(--muted); }
+  h2 { display: flex; align-items: center; gap: 10px; margin: 30px 0 10px; font-size: 1.3rem; }
+  h2 .ico { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; font-size: 1.1rem; }
+  h2 .count { margin-left: auto; font-size: .78rem; font-weight: 500; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+  .card { position: relative; display: flex; flex-direction: column; border-radius: 16px; padding: 12px 14px 8px 18px;
+          background: color-mix(in srgb, var(--accent) var(--mix), var(--surface)); overflow: hidden; }
+  .card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--accent); }
+  .card.read { opacity: .55; }
+  .card a.title { color: var(--text); text-decoration: none; font-weight: 600; font-size: 1.02rem; }
+  .card a.title:hover { text-decoration: underline; }
+  .meta { color: var(--accent); font-size: .8rem; font-weight: 600; margin-top: 4px; }
+  .sum { color: var(--muted); font-size: .9rem; margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 2;
+         -webkit-box-orient: vertical; overflow: hidden; }
+  .foot { display: flex; align-items: center; gap: 4px; margin-top: auto; padding-top: 6px; }
+  .foot .also { flex: 1; font-size: .74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vote { border: 0; background: transparent; border-radius: 999px; width: 34px; height: 34px; padding: 0; opacity: .55; }
+  .vote.on { opacity: 1; background: color-mix(in srgb, var(--accent) 30%, transparent); }
+  .badges { display: flex; gap: 6px; margin-bottom: 4px; }
+  .badge { font-size: .7rem; font-weight: 700; border-radius: 999px; padding: 2px 8px; }
+  .done { margin-top: 30px; }
+  .done button { width: 100%; padding: 14px; background: var(--primary); color: var(--bg); border: 0; font-weight: 650; font-size: 1.05rem; }
+  .done .msg { background: color-mix(in srgb, var(--ok) 22%, var(--surface)); border-radius: 18px; padding: 16px; font-weight: 600; }
+  #panel { display: none; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin-top: 14px; }
+  #panel.open { display: block; }
+  details { margin-top: 24px; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1 id="greet">Good morning</h1>
+      <div class="sub" id="sub"></div>
+    </div>
+    <div class="grow"></div>
+    <span class="pill" id="streak">🔥 0</span>
+    <button onclick="location.reload()" title="Reload">↻</button>
+    <button onclick="document.getElementById('panel').classList.toggle('open')" title="Settings">⚙</button>
+  </header>
+
+  <div id="panel">
+    <div id="learned"></div>
+    <p class="small">Your 👍/👎, read stories and streak are stored only in this browser. The news itself refreshes every 30 minutes.</p>
+    <button id="forget">Forget what the page learned</button>
+  </div>
+
+  <div class="progress">
+    <div id="readline"></div>
+    <div class="bar"><div id="barfill"></div></div>
+    <div class="small" id="promos"></div>
+  </div>
+
+  <main id="sections"></main>
+  <div class="done" id="done"></div>
+  <details id="errs"></details>
+</div>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+"use strict";
+const DATA = JSON.parse(document.getElementById("data").textContent);
+const LS = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem("nh." + k)) ?? d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("nh." + k, JSON.stringify(v)); } catch (e) {} },
+};
+let taste = LS.get("taste", { words: {}, sources: {}, feedback: {} });
+let read = new Set(LS.get("read", []));
+
+// ---------- learning (same rules as the phone app) ----------
+const STOP = new Set(("the and for with from that this after over into about says said will have has are was were its new " +
+  "more than how why what who but not you your out amid news live het een van voor met naar niet ook die dat zijn wordt").split(" "));
+const GENERIC = new Set(["tamil","nadu","chennai","india","indian","belgium","belgian","brussels","flanders","europe",
+  "european","world","news","today","proximus","telecom","2026","2027"]);
+const tokens = t => new Set(t.toLowerCase().split(/[^\p{L}\p{N}_]+/u).filter(w => w.length > 2 && !STOP.has(w)));
+const key = s => s.split(/ – | · | - /)[0].trim().toLowerCase();
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+function tasteScore(it) {
+  let w = 0;
+  for (const t of tokens(it.t)) w += taste.words[t] || 0;
+  return clamp(w, -6, 6) + (taste.sources[key(it.s)] || 0) * 1.5;
+}
+
+function vote(it, v) {
+  const prev = taste.feedback[it.l] || 0;
+  const delta = prev === v ? -v : v - prev;
+  const now = prev + delta;
+  for (const t of tokens(it.t)) {
+    if (GENERIC.has(t)) continue;
+    const x = clamp((taste.words[t] || 0) + delta * 0.7, -3, 3);
+    if (Math.abs(x) < 1e-6) delete taste.words[t]; else taste.words[t] = x;
+  }
+  const k = key(it.s), sv = clamp((taste.sources[k] || 0) + delta * 0.5, -5, 5);
+  if (Math.abs(sv) < 1e-6) delete taste.sources[k]; else taste.sources[k] = sv;
+  delete taste.feedback[it.l];
+  if (now !== 0) taste.feedback[it.l] = now;
+  const fbKeys = Object.keys(taste.feedback);
+  if (fbKeys.length > 1000) for (const k2 of fbKeys.slice(0, fbKeys.length - 1000)) delete taste.feedback[k2];
+  LS.set("taste", taste);
+  render();
+}
+
+// Order is fixed at page load (base score + learned taste); 👎 removes and pulls the next story in.
+const ORDER = DATA.sections.map(s =>
+  s.items.filter(it => taste.feedback[it.l] !== -1 && tasteScore(it) > -4.5)
+         .map(it => ({ it, sc: it.score + 2 * tasteScore(it) }))
+         .sort((a, b) => b.sc - a.sc).map(x => x.it));
+
+// ---------- streak ----------
+const today = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000); };
+function streak() {
+  const s = LS.get("streak", { last: -1, cur: 0, best: 0 }), t = today();
+  return { cur: (s.last === t || s.last === t - 1) ? s.cur : 0, best: s.best, done: s.last === t };
+}
+function markDone() {
+  const s = LS.get("streak", { last: -1, cur: 0, best: 0 }), t = today();
+  if (s.last === t) return;
+  s.cur = s.last === t - 1 ? s.cur + 1 : 1; s.best = Math.max(s.best, s.cur); s.last = t;
+  LS.set("streak", s); render();
+}
+
+// ---------- rendering (DOM APIs only; feed text is never parsed as HTML) ----------
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "style") e.style.cssText = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v);
+  }
+  for (const k of kids) if (k != null) e.append(k);
+  return e;
+}
+function ago(ts) {
+  if (!ts) return "";
+  const m = Math.round((Date.now() / 1000 - ts) / 60);
+  if (m < 60) return m <= 1 ? "just now" : m + " min ago";
+  const h = Math.round(m / 60);
+  return h < 24 ? h + " h ago" : Math.round(h / 24) + " d ago";
+}
+const safeHref = u => /^https?:\/\//i.test(u) ? u : "#";
+
+function card(it, color) {
+  const v = taste.feedback[it.l] || 0;
+  const badges = el("div", { class: "badges" });
+  if (it.cov >= 3) badges.append(el("span", { class: "badge", style: "color:var(--hot);background:color-mix(in srgb,var(--hot) 16%,transparent)" }, "🔥 Hot · " + it.cov + " outlets"));
+  else if (it.cov === 2) badges.append(el("span", { class: "badge", style: `color:${color};background:color-mix(in srgb,${color} 16%,transparent)` }, "2 outlets"));
+  const link = el("a", { class: "title", href: safeHref(it.l), target: "_blank", rel: "noopener noreferrer",
+    onclick: () => { read.add(it.l); LS.set("read", [...read].slice(-500)); setTimeout(render, 50); } }, it.t);
+  return el("article", { class: "card" + (read.has(it.l) ? " read" : ""), style: "--accent:" + color },
+    badges.childElementCount ? badges : null,
+    link,
+    el("div", { class: "meta" }, it.s + (it.p ? " · " + ago(it.p) : "")),
+    it.sum ? el("div", { class: "sum" }, it.sum) : null,
+    el("div", { class: "foot" },
+      el("span", { class: "also" }, it.also.length ? "Also in " + it.also.slice(0, 3).join(", ") + (it.also.length > 3 ? "…" : "") : ""),
+      el("button", { class: "vote" + (v > 0 ? " on" : ""), title: "More like this", onclick: () => vote(it, 1) }, "👍"),
+      el("button", { class: "vote" + (v < 0 ? " on" : ""), title: "Less like this", onclick: () => vote(it, -1) }, "👎")));
+}
+
+function render() {
+  const h = new Date().getHours();
+  document.getElementById("greet").textContent = h >= 5 && h < 12 ? "Good morning" : h < 18 && h >= 12 ? "Good afternoon" : "Good evening";
+  document.getElementById("sub").textContent =
+    new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }) + " · news updated " + ago(DATA.generated);
+  const st = streak();
+  document.getElementById("streak").textContent = "🔥 " + st.cur;
+
+  const main = document.getElementById("sections");
+  main.replaceChildren();
+  let total = 0, readN = 0;
+  DATA.sections.forEach((s, i) => {
+    const items = ORDER[i].filter(it => taste.feedback[it.l] !== -1).slice(0, DATA.perSection);
+    total += items.length; readN += items.filter(it => read.has(it.l)).length;
+    main.append(
+      el("h2", null,
+        el("span", { class: "ico", style: `background:color-mix(in srgb,${s.color} 25%,var(--surface))` }, s.emoji),
+        el("span", { style: "color:" + s.color }, s.title),
+        el("span", { class: "count" }, s.outlets + " outlets")),
+      items.length ? el("div", { class: "grid" }, ...items.map(it => card(it, s.color)))
+                   : el("div", { class: "small" }, "No stories right now."));
+  });
+
+  document.getElementById("readline").textContent = `${readN} of ${total} read · about 15 minutes`;
+  document.getElementById("barfill").style.width = total ? (100 * readN / total) + "%" : "0";
+  document.getElementById("promos").textContent = DATA.promosHidden ? DATA.promosHidden + " promotions hidden" : "";
+
+  const done = document.getElementById("done");
+  done.replaceChildren(st.done
+    ? el("div", { class: "msg" }, `✅ Done for today! Streak ${st.cur} days · best ${st.best}`)
+    : el("button", { onclick: markDone }, "Done for today ✓"));
+
+  const likes = Object.values(taste.feedback).filter(v => v > 0).length;
+  const dis = Object.values(taste.feedback).filter(v => v < 0).length;
+  const top = (f, d) => Object.entries(taste.words).filter(([, v]) => f(v)).sort((a, b) => d * (b[1] - a[1])).slice(0, 8).map(e => e[0]).join(", ");
+  const more = top(v => v > 0, 1), less = top(v => v < 0, -1);
+  document.getElementById("learned").replaceChildren(
+    el("div", null, `Learning from 👍 ${likes} · 👎 ${dis}`),
+    more ? el("div", { class: "small" }, "More of: " + more) : null,
+    less ? el("div", { class: "small" }, "Less of: " + less) : null);
+}
+
+document.getElementById("forget").onclick = () => { taste = { words: {}, sources: {}, feedback: {} }; LS.set("taste", taste); location.reload(); };
+
+if (DATA.errors.length) {
+  const d = document.getElementById("errs");
+  d.append(el("summary", null, DATA.errors.length + " sources couldn't be reached on the last update"),
+    ...DATA.errors.map(e => el("div", null, "• " + e.feed + ": " + e.error)));
+}
+
+render();
+// Pick up the next 30-minute update automatically when the tab is open.
+setInterval(async () => {
+  if (document.hidden) return;
+  try {
+    const r = await fetch("data.json", { cache: "no-store" });
+    if (r.ok && (await r.json()).generated > DATA.generated) location.reload();
+  } catch (e) {}
+}, 10 * 60 * 1000);
+</script>
+</body>
+</html>
