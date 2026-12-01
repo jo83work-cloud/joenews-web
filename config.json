@@ -261,7 +261,10 @@
         },
         {
           "name": "Indian Express",
-          "url": "https://indianexpress.com/section/india/feed/"
+          "gnews": "site",
+          "q": "indianexpress.com",
+          "region": "IN",
+          "lang": "en"
         },
         {
           "name": "ThePrint",

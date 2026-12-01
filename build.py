@@ -15,6 +15,7 @@ import json
 import math
 import re
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -218,15 +219,34 @@ def build(cfg: dict) -> dict:
         si, f = job
         return si, f, parse(fetch(feed_url(f)), f["name"])
 
+    def record(job, fn):
+        si, f = job
+        try:
+            results[si].extend(fn())
+        except Exception as e:  # one broken feed never breaks the page
+            errors.append({"feed": f["name"], "error": str(e)[:120]})
+
+    # Publishers in parallel; Google News one at a time with backoff (it rate-limits cloud IPs).
+    google = [j for j in jobs if "news.google.com" in feed_url(j[1])]
+    direct = [j for j in jobs if j not in google]
     with cf.ThreadPoolExecutor(max_workers=8) as ex:
-        futs = {ex.submit(work, j): j for j in jobs}
+        futs = {ex.submit(work, j): j for j in direct}
         for fut in cf.as_completed(futs):
-            si, f = futs[fut]
+            record(futs[fut], lambda fut=fut: fut.result()[2])
+
+    def polite(f):
+        for attempt in range(4):
             try:
-                _, _, items = fut.result()
-                results[si].extend(items)
-            except Exception as e:  # one broken feed never breaks the page
-                errors.append({"feed": f["name"], "error": str(e)[:120]})
+                return parse(fetch(feed_url(f)), f["name"])
+            except urllib.error.HTTPError as e:
+                if e.code != 429 or attempt == 3:
+                    raise
+                time.sleep(6 * (attempt + 1))
+        return []
+
+    for j in google:
+        record(j, lambda f=j[1]: polite(f))
+        time.sleep(1.2)
 
     sections, promos = [], 0
     pool = cfg.get("perSection", 5) * 3
