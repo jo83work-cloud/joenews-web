@@ -60,6 +60,14 @@
   .done .msg { background: color-mix(in srgb, var(--ok) 22%, var(--surface)); border-radius: 18px; padding: 16px; font-weight: 600; }
   #panel { display: none; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin-top: 14px; }
   #panel.open { display: block; }
+  .walk { background: color-mix(in srgb, var(--ok) 16%, var(--surface)); border-radius: 18px; padding: 14px 16px; margin-top: 18px; }
+  .walk .head { display: flex; gap: 10px; align-items: center; }
+  .walk .head b { font-size: 1.05rem; }
+  .slot { display: flex; gap: 10px; align-items: baseline; margin-top: 6px; flex-wrap: wrap; }
+  .tag { font-size: .72rem; font-weight: 700; border-radius: 999px; padding: 2px 9px; }
+  .walkset input[type=text] { padding: 7px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; }
+  .walkset input[type=time] { font: inherit; padding: 4px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--text); }
+  .walkset .res button { display: block; margin-top: 6px; text-align: left; width: 100%; }
   details { margin-top: 24px; color: var(--muted); font-size: .85rem; }
 </style>
 </head>
@@ -80,7 +88,18 @@
     <div id="learned"></div>
     <p class="small">Your 👍/👎, read stories and streak are stored only in this browser. The news itself refreshes every 30 minutes.</p>
     <button id="forget">Forget what the page learned</button>
+    <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+    <div class="walkset">
+      <b>🐕 Dog walk</b>
+      <div class="small">Your area and hours are stored only in this browser. Weather comes from Open-Meteo, which only receives the coordinates.</div>
+      <div style="margin-top:8px"><input type="text" id="wq" placeholder="Your area, e.g. Erps-Kwerps"> <button id="wfind">Find</button> <button id="woff">Turn off</button></div>
+      <div class="res" id="wres"></div>
+      <div style="margin-top:8px">Can't walk from <input type="time" id="wfrom"> to <input type="time" id="wto">
+        <label><input type="checkbox" id="wwk"> weekdays only</label> <button id="wsave">Save</button></div>
+      <div class="small" id="wcur"></div>
+    </div>
   </div>
+  <div id="walk"></div>
 
   <div class="progress">
     <div id="readline"></div>
@@ -245,7 +264,126 @@ if (DATA.errors.length) {
     ...DATA.errors.map(e => el("div", null, "• " + e.feed + ": " + e.error)));
 }
 
+
+// ---------- dog walk (browser-only settings; Open-Meteo, no key) ----------
+let walkCfg = LS.get("walk", null);   // {name, detail, lat, lon, from, to, weekdaysOnly}
+const pad = n => String(n).padStart(2, "0");
+const toMin = s => { const [h, m] = (s || "00:00").split(":").map(Number); return h * 60 + m; };
+function wEmoji(c) {
+  if (c === 0) return "☀️"; if (c <= 2) return "🌤️"; if (c === 3) return "☁️"; if (c === 45 || c === 48) return "🌫️";
+  if (c >= 51 && c <= 57) return "🌦️"; if ((c >= 61 && c <= 67) || (c >= 80 && c <= 82)) return "🌧️";
+  if ((c >= 71 && c <= 77) || c === 85 || c === 86) return "❄️"; if (c >= 95) return "⛈️"; return "🌤️";
+}
+function wBlocked(d, cfg) {
+  const dow = d.getDay();
+  if (cfg.weekdaysOnly && (dow === 0 || dow === 6)) return false;
+  const s = d.getHours() * 60, e = s + 60;
+  return s < toMin(cfg.to) && e > toMin(cfg.from);
+}
+function wPenalty(h, sunrise, sunset) {
+  let p = h.rp / 10 + h.mm * 8, f = h.feels;
+  p += f < -5 ? 6 + (-5 - f) * 0.5 : f < 8 ? (8 - f) * 0.35 : f <= 20 ? 0 : f < 25 ? (f - 20) * 0.6 : 3 + (f - 25) * 1.5;
+  if (h.gust > 40) p += (h.gust - 40) * 0.15;
+  if (h.wind > 25) p += (h.wind - 25) * 0.1;
+  const mid = h.t.getTime() + 30 * 60000;
+  if (mid < sunrise || mid > sunset) p += 2;
+  if (h.code >= 95) p += 8;
+  return p;
+}
+function wSlot(h, sunrise, sunset) {
+  const mid = h.t.getTime() + 30 * 60000, dark = mid < sunrise || mid > sunset;
+  const rain = (h.mm >= 0.5 || h.rp >= 60) ? `rain ${h.rp}%` : h.rp >= 30 ? `some rain risk ${h.rp}%` : "dry";
+  const wind = h.gust >= 60 ? "stormy gusts" : (h.gust >= 40 || h.wind >= 25) ? "windy" : h.wind >= 12 ? "breezy" : "calm";
+  return { start: pad(h.t.getHours()) + ":00", end: pad((h.t.getHours() + 1) % 24) + ":00", emoji: wEmoji(h.code),
+           text: [rain, Math.round(h.feels) + "°C feels", wind].concat(dark ? ["dark"] : []).join(" · ") };
+}
+async function walkPlan(cfg) {
+  const cacheKey = "walkcache";
+  const c = LS.get(cacheKey, null);
+  let j;
+  if (c && c.lat === cfg.lat && c.lon === cfg.lon && Date.now() - c.at < 30 * 60000) j = c.j;
+  else {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${cfg.lat}&longitude=${cfg.lon}` +
+      "&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,wind_speed_10m,wind_gusts_10m,weather_code" +
+      "&daily=sunrise,sunset&timezone=auto&forecast_days=2";
+    j = await (await fetch(url)).json();
+    LS.set(cacheKey, { lat: cfg.lat, lon: cfg.lon, at: Date.now(), j });
+  }
+  // Open-Meteo returns local times of the place; the laptop is in the same zone, so parse as local.
+  const H = j.hourly, hours = H.time.map((t, i) => ({ t: new Date(t), temp: H.temperature_2m[i], feels: H.apparent_temperature[i],
+    rp: H.precipitation_probability[i] ?? 0, mm: H.precipitation[i] ?? 0, wind: H.wind_speed_10m[i], gust: H.wind_gusts_10m[i], code: H.weather_code[i] }));
+  const now = new Date();
+  for (let day = 0; day < 2; day++) {
+    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + day);
+    const same = d => d.getFullYear() === date.getFullYear() && d.getMonth() === date.getMonth() && d.getDate() === date.getDate();
+    const sunrise = new Date(j.daily.sunrise[day]).getTime(), sunset = new Date(j.daily.sunset[day]).getTime();
+    const cand = hours.filter(h => same(h.t) && h.t.getHours() >= 6 && h.t.getHours() <= 21)
+      .filter(h => h.t.getTime() + 3600000 > now.getTime() + 15 * 60000).filter(h => !wBlocked(h.t, cfg));
+    if (!cand.length) continue;
+    const sc = cand.map(h => [h, wPenalty(h, sunrise, sunset)]).sort((a, b) => a[1] - b[1]);
+    const best = sc[0][0], also = sc.slice(1).find(x => Math.abs(x[0].t.getHours() - best.t.getHours()) >= 3);
+    const dayH = hours.filter(h => same(h.t) && h.t.getHours() >= 7 && h.t.getHours() <= 21);
+    const worst = dayH.slice().sort((a, b) => (b.rp * 2 + b.mm * 20 + Math.max(0, b.feels - 26) * 10) - (a.rp * 2 + a.mm * 20 + Math.max(0, a.feels - 26) * 10))[0];
+    const avoid = worst && (worst.rp >= 60 || worst.mm >= 1 || worst.feels >= 27 || worst.gust >= 60) ? worst : null;
+    const temps = dayH.map(h => h.temp), firstRain = dayH.find(h => h.rp >= 60 && h.t > now);
+    const ss = new Date(sunset);
+    return { day: day === 0 ? "Today" : "Tomorrow", place: cfg.name,
+      summary: `${Math.round(Math.min(...temps))}–${Math.round(Math.max(...temps))}°C · ` +
+               (firstRain ? `rain likely from ${pad(firstRain.t.getHours())}:00` : "mostly dry") + ` · sunset ${pad(ss.getHours())}:${pad(ss.getMinutes())}`,
+      best: wSlot(best, sunrise, sunset), also: also ? wSlot(also[0], sunrise, sunset) : null,
+      avoid: avoid ? wSlot(avoid, sunrise, sunset) : null };
+  }
+  return { day: "Today", place: cfg.name, summary: "No free walking hours found", best: null };
+}
+async function renderWalk() {
+  const box = document.getElementById("walk");
+  if (!walkCfg) { box.replaceChildren(); return; }
+  try {
+    const w = await walkPlan(walkCfg);
+    const line = (label, s, color) => s ? el("div", { class: "slot" },
+      el("span", { class: "tag", style: `color:${color};background:color-mix(in srgb,${color} 18%,transparent)` }, label),
+      el("b", null, `${s.emoji} ${s.start}–${s.end}`), el("span", { class: "small" }, s.text)) : null;
+    box.replaceChildren(el("div", { class: "walk" },
+      el("div", { class: "head" }, el("span", { style: "font-size:1.4rem" }, "🐕"),
+        el("div", null, el("b", null, "Dog walk · " + w.day), el("div", { class: "small" }, w.place + " · " + w.summary))),
+      line("Best", w.best, "var(--ok)"), line("Also good", w.also, "var(--ok)"), line("Avoid", w.avoid, "var(--hot)")));
+  } catch (e) {
+    box.replaceChildren(el("div", { class: "walk small" }, "🐕 Couldn't reach the weather service right now."));
+  }
+}
+function walkSettings() {
+  const cfg = walkCfg || { from: "09:30", to: "18:00", weekdaysOnly: true };
+  document.getElementById("wfrom").value = cfg.from; document.getElementById("wto").value = cfg.to;
+  document.getElementById("wwk").checked = !!cfg.weekdaysOnly;
+  document.getElementById("wcur").textContent = walkCfg ? `Current: ${walkCfg.name}${walkCfg.detail ? " (" + walkCfg.detail + ")" : ""}` : "Not set";
+}
+let pendingPlace = null;
+document.getElementById("wfind").onclick = async () => {
+  const q = document.getElementById("wq").value.trim(), res = document.getElementById("wres");
+  if (!q) return;
+  res.textContent = "Searching…";
+  try {
+    const r = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=en&format=json`)).json();
+    const list = (r.results || []).map(o => ({ name: o.name, lat: o.latitude, lon: o.longitude,
+      detail: [o.admin3, o.admin2, o.admin1, o.country].filter(x => x && x !== o.name).filter((x, i, a) => a.indexOf(x) === i).join(", ") }));
+    res.replaceChildren(...(list.length ? list.map(p => el("button", { onclick: () => {
+      pendingPlace = p; res.replaceChildren(el("div", { class: "small" }, "Selected: " + p.name + " — press Save")); } }, `📍 ${p.name} — ${p.detail}`))
+      : [el("div", { class: "small" }, "No place found.")]));
+  } catch (e) { res.textContent = "Search failed."; }
+};
+document.getElementById("wsave").onclick = () => {
+  const base = pendingPlace || walkCfg;
+  if (!base) { document.getElementById("wres").textContent = "Find and pick your area first."; return; }
+  walkCfg = { name: base.name, detail: base.detail || "", lat: base.lat, lon: base.lon,
+    from: document.getElementById("wfrom").value || "09:30", to: document.getElementById("wto").value || "18:00",
+    weekdaysOnly: document.getElementById("wwk").checked };
+  LS.set("walk", walkCfg); pendingPlace = null; walkSettings(); renderWalk();
+};
+document.getElementById("woff").onclick = () => { walkCfg = null; LS.set("walk", null); walkSettings(); renderWalk(); };
+
 render();
+walkSettings();
+renderWalk();
 // Pick up the next 30-minute update automatically when the tab is open.
 setInterval(async () => {
   if (document.hidden) return;
