@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Security watch</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+<style>
+  :root { --bg:#FBF8F3; --surface:#FFFFFF; --text:#26272B; --muted:#6B6760; --line:#E6DFD4; --primary:#3E6E8E;
+          --crit:#B83A2E; --high:#D9653B; --med:#C98A2E; --low:#5E9E66; --ok:#4E9A5C; --grey:#8A857D; --mix:10%; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#15171C; --surface:#1E2128; --text:#E6E3DE; --muted:#A9A49C; --line:#33363E; --primary:#9CC3E0;
+            --crit:#F0705F; --high:#F08A5D; --med:#E8B86A; --low:#93C997; --ok:#93C997; --grey:#8F8A82; --mix:16%; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  .wrap { max-width:1280px; margin:0 auto; padding:20px 20px 60px; }
+  header { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  header h1 { margin:0; font-size:1.5rem; }
+  nav a { color:var(--muted); text-decoration:none; padding:6px 12px; border-radius:999px; }
+  nav a.on { background:color-mix(in srgb,var(--primary) 18%,transparent); color:var(--text); font-weight:600; }
+  .sub { color:var(--muted); font-size:.9rem; }
+  h2 { font-size:1.15rem; margin:28px 0 10px; }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; margin-top:16px; }
+  .tile { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:10px 12px; cursor:pointer;
+          border-left:5px solid var(--c, var(--line)); }
+  .tile.sel { outline:2px solid var(--primary); }
+  .tile .n { font-size:1.6rem; font-weight:700; line-height:1.1; }
+  .tile .nm { font-weight:600; }
+  .tile .x { font-size:.75rem; color:var(--muted); }
+  .badge { display:inline-block; font-size:.7rem; font-weight:700; border-radius:999px; padding:2px 8px; white-space:nowrap;
+           color:var(--c); background:color-mix(in srgb,var(--c) 16%,transparent); }
+  .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(360px,1fr)); gap:12px; }
+  .card { background:color-mix(in srgb,var(--c) var(--mix),var(--surface)); border-radius:16px; padding:12px 14px; position:relative; overflow:hidden; }
+  .card::before { content:""; position:absolute; left:0; top:0; bottom:0; width:5px; background:var(--c); }
+  .card .t { font-weight:600; margin:6px 0 4px; }
+  .row { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  a { color:var(--primary); }
+  .chip { font-size:.72rem; border-radius:8px; padding:2px 7px; border:1px solid color-mix(in srgb,var(--c) 45%,transparent);
+          color:var(--c); background:color-mix(in srgb,var(--c) 10%,transparent); text-decoration:none; white-space:nowrap; }
+  .filters { display:flex; gap:10px; flex-wrap:wrap; align-items:center; background:var(--surface); border:1px solid var(--line);
+             border-radius:14px; padding:10px 12px; }
+  select, input[type=text] { font:inherit; padding:5px 8px; border-radius:9px; border:1px solid var(--line); background:var(--bg); color:var(--text); }
+  button { font:inherit; cursor:pointer; border:1px solid var(--line); background:var(--surface); color:var(--text); border-radius:10px; padding:4px 10px; }
+  table { width:100%; border-collapse:collapse; margin-top:10px; background:var(--surface); border-radius:14px; overflow:hidden; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-size:.78rem; color:var(--muted); font-weight:600; position:sticky; top:0; background:var(--surface); }
+  tr.done { opacity:.45; }
+  td.mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.82rem; white-space:nowrap; }
+  .small { font-size:.8rem; color:var(--muted); }
+  details { margin-top:24px; color:var(--muted); font-size:.85rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🛡️ Security watch</h1>
+    <nav><a href="./">📰 News</a><a class="on" href="security.html">🛡️ Security</a></nav>
+    <div style="flex:1"></div>
+    <span class="sub" id="meta"></span>
+  </header>
+  <div class="sub" style="margin-top:6px">Prioritised by: actively exploited (CISA KEV) → likely to be exploited (EPSS) → severity (CVSS / Red Hat) → recency. RHEL status from Red Hat.</div>
+
+  <div class="tiles" id="tiles"></div>
+
+  <h2>🔥 Patch first</h2>
+  <div class="cards" id="top"></div>
+
+  <h2>All tracked CVEs</h2>
+  <div class="filters">
+    <label>Product <select id="fProd"><option value="">All</option></select></label>
+    <label>Severity ≥ <select id="fSev"><option value="0">Any</option><option value="2">Medium / Moderate</option><option value="3">High / Important</option><option value="4">Critical</option></select></label>
+    <label>RHEL <select id="fRhel"><option value="">Any</option><option value="10">10</option><option value="9">9</option><option value="8">8</option><option value="7">7</option></select></label>
+    <label><input type="checkbox" id="fKev"> Actively exploited only</label>
+    <label><input type="checkbox" id="fHide" checked> Hide handled</label>
+    <input type="text" id="fText" placeholder="Search CVE or text…">
+    <span class="small" id="count"></span>
+  </div>
+  <table>
+    <thead><tr><th>CVE</th><th>Product</th><th>Summary</th><th>Severity</th><th>CVSS</th><th>EPSS</th><th>RHEL</th><th>Published</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <details id="errs" hidden></details>
+</div>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("data").textContent);
+const LS = { get(k, d) { try { return JSON.parse(localStorage.getItem("nh." + k)) ?? d; } catch (e) { return d; } },
+             set(k, v) { try { localStorage.setItem("nh." + k, JSON.stringify(v)); } catch (e) {} } };
+let handled = new Set(LS.get("secHandled", []));
+const SEV = { 4: ["Critical", "var(--crit)"], 3: ["High", "var(--high)"], 2: ["Medium", "var(--med)"], 1: ["Low", "var(--low)"], 0: ["n/a", "var(--grey)"] };
+const STATE_C = { "Fixed": "var(--ok)", "Affected": "var(--crit)", "Fix deferred": "var(--med)", "Under investigation": "var(--med)",
+                  "Will not fix": "var(--grey)", "Out of support scope": "var(--grey)", "Not affected": "var(--grey)" };
+const prodName = Object.fromEntries(D.products.map(p => [p.id, p.name]));
+
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "style") e.style.cssText = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
+  }
+  for (const k of kids) if (k != null && k !== false) e.append(k);
+  return e;
+}
+const badge = (txt, c) => el("span", { class: "badge", style: "--c:" + c }, txt);
+const sevBadge = it => { const [t, c] = SEV[it.sevMax] || SEV[0]; return badge(t + (it.rhSev ? " · RH " + it.rhSev : ""), c); };
+const cveLinks = id => el("span", null,
+  el("a", { href: "https://access.redhat.com/security/cve/" + id, target: "_blank", rel: "noopener" }, id), " ",
+  el("a", { href: "https://nvd.nist.gov/vuln/detail/" + id, target: "_blank", rel: "noopener", class: "small" }, "NVD"));
+function rhelChips(it) {
+  const r = it.rhel || {}, keys = Object.keys(r);
+  if (!keys.length) return el("span", { class: "small" }, "—");
+  return el("span", { class: "row" }, ...keys.map(v => {
+    const s = r[v], c = STATE_C[s.state] || "var(--grey)";
+    const label = "RHEL " + v + ": " + (s.state === "Fixed" ? "✓ " + (s.advisory || "fixed") : s.state);
+    return s.advisory ? el("a", { class: "chip", style: "--c:" + c, target: "_blank", rel: "noopener",
+        href: "https://access.redhat.com/errata/" + s.advisory }, label) : el("span", { class: "chip", style: "--c:" + c }, label);
+  }));
+}
+function toggleHandled(id) {
+  handled.has(id) ? handled.delete(id) : handled.add(id);
+  LS.set("secHandled", [...handled]); render();
+}
+let selProd = "";
+
+function render() {
+  const ago = Math.round((Date.now() / 1000 - D.generated) / 60);
+  document.getElementById("meta").textContent =
+    `Last ${D.windowDays} days · ${D.items.length} CVEs · ${D.items.filter(i => i.kev).length} actively exploited · updated ${ago < 60 ? ago + " min" : Math.round(ago / 60) + " h"} ago`;
+
+  document.getElementById("tiles").replaceChildren(...D.products.map(p => {
+    const [, c] = SEV[p.worst] || SEV[0];
+    return el("div", { class: "tile" + (selProd === p.id ? " sel" : ""), style: "--c:" + (p.count ? c : "var(--line)"),
+        onclick: () => { selProd = selProd === p.id ? "" : p.id; document.getElementById("fProd").value = selProd; render(); } },
+      el("div", { class: "nm" }, p.name),
+      el("div", { class: "n" }, String(p.count)),
+      el("div", { class: "x" }, p.count ? (SEV[p.worst] || SEV[0])[0] + " worst" : "nothing new"),
+      el("div", { class: "row", style: "margin-top:4px" },
+        p.kev ? badge("🔥 " + p.kev + " exploited", "var(--crit)") : null,
+        p.patchable ? badge(p.patchable + " patch ready", "var(--ok)") : null));
+  }));
+
+  const top = D.items.filter(i => !handled.has(i.id)).slice(0, 8);
+  document.getElementById("top").replaceChildren(...top.map(it => el("div", { class: "card", style: "--c:" + (SEV[it.sevMax] || SEV[0])[1] },
+    el("div", { class: "row" }, cveLinks(it.id), badge(prodName[it.product] || it.product, "var(--primary)"), sevBadge(it),
+      it.kev ? badge(it.ransomware ? "🔥 Exploited · ransomware" : "🔥 Actively exploited", "var(--crit)") : null,
+      it.epss >= 0.01 ? badge("EPSS " + (it.epss * 100).toFixed(it.epss < 0.1 ? 1 : 0) + "%", "var(--high)") : null),
+    el("div", { class: "t" }, it.title),
+    el("div", { class: "row small" }, [it.cvss ? "CVSS " + it.cvss : "", it.fixed ? "upstream " + it.fixed : "", it.published].filter(Boolean).join(" · ")),
+    el("div", { style: "margin-top:6px" }, rhelChips(it)),
+    el("div", { style: "margin-top:8px" }, el("button", { onclick: () => toggleHandled(it.id) }, "✓ Mark handled")))));
+
+  const fp = document.getElementById("fProd").value, fs = +document.getElementById("fSev").value,
+        fr = document.getElementById("fRhel").value, fk = document.getElementById("fKev").checked,
+        fh = document.getElementById("fHide").checked, ft = document.getElementById("fText").value.trim().toLowerCase();
+  const rows = D.items.filter(i => (!fp || i.product === fp) && i.sevMax >= fs && (!fk || i.kev) && (!fh || !handled.has(i.id))
+    && (!fr || (i.rhel && i.rhel[fr] && !["Not affected", "Out of support scope"].includes(i.rhel[fr].state)))
+    && (!ft || (i.id + " " + i.title).toLowerCase().includes(ft)));
+  document.getElementById("count").textContent = rows.length + " shown";
+  document.getElementById("rows").replaceChildren(...rows.map(it => el("tr", { class: handled.has(it.id) ? "done" : "" },
+    el("td", { class: "mono" }, cveLinks(it.id), it.kev ? el("div", null, badge("🔥 KEV", "var(--crit)")) : null),
+    el("td", null, prodName[it.product] || it.product),
+    el("td", null, it.title, it.fixed ? el("div", { class: "small" }, "Upstream: " + it.fixed) : null),
+    el("td", null, sevBadge(it)),
+    el("td", null, it.cvss ? String(it.cvss) : "—"),
+    el("td", null, it.epss ? (it.epss * 100).toFixed(1) + "%" : "—"),
+    el("td", null, rhelChips(it)),
+    el("td", { class: "mono" }, it.published || ""),
+    el("td", null, el("button", { title: "Mark handled", onclick: () => toggleHandled(it.id) }, handled.has(it.id) ? "↺" : "✓")))));
+}
+
+const sel = document.getElementById("fProd");
+D.products.forEach(p => sel.append(el("option", { value: p.id }, p.name)));
+for (const id of ["fProd", "fSev", "fRhel", "fKev", "fHide", "fText"])
+  document.getElementById(id).addEventListener(id === "fText" ? "input" : "change", () => { selProd = sel.value; render(); });
+if (D.errors.length) document.getElementById("errs").removeAttribute("hidden");
+if (D.errors.length) document.getElementById("errs").append(el("summary", null, D.errors.length + " source issues on the last update"),
+  ...D.errors.map(e => el("div", null, "• " + e)));
+render();
+</script>
+</body>
+</html>

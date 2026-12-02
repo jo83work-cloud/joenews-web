@@ -281,5 +281,287 @@
         }
       ]
     }
-  ]
+  ],
+  "security": {
+    "windowDays": 14,
+    "kevDays": 60,
+    "maxItems": 150,
+    "rhDetailTop": 80,
+    "products": [
+      {
+        "id": "php",
+        "name": "PHP",
+        "rh": [
+          "php"
+        ],
+        "cpe": [
+          "cpe:2.3:a:php:php"
+        ],
+        "kevMatch": [
+          "\\bphp\\b(?!.*(plugin|theme))"
+        ]
+      },
+      {
+        "id": "nginx",
+        "name": "nginx",
+        "rh": [
+          "nginx"
+        ],
+        "cpe": [
+          "cpe:2.3:a:f5:nginx_open_source",
+          "cpe:2.3:a:f5:nginx",
+          "cpe:2.3:a:nginx:nginx"
+        ],
+        "kevMatch": [
+          "\\bnginx\\b"
+        ]
+      },
+      {
+        "id": "nodejs",
+        "name": "Node.js",
+        "rh": [
+          "nodejs"
+        ],
+        "cpe": [
+          "cpe:2.3:a:nodejs:node.js"
+        ],
+        "kevMatch": [
+          "node\\.?js"
+        ]
+      },
+      {
+        "id": "python",
+        "name": "Python",
+        "rh": [
+          "python3",
+          "python3.9",
+          "python3.11",
+          "python3.12",
+          "python3.13",
+          "python"
+        ],
+        "cpe": [
+          "cpe:2.3:a:python:python"
+        ],
+        "kevMatch": [
+          "^python python$|python software foundation"
+        ]
+      },
+      {
+        "id": "perl",
+        "name": "Perl",
+        "rh": [
+          "perl"
+        ],
+        "cpe": [
+          "cpe:2.3:a:perl:perl"
+        ],
+        "kevMatch": [
+          "\\bperl\\b"
+        ]
+      },
+      {
+        "id": "kernel",
+        "name": "Linux kernel",
+        "rh": [
+          "kernel"
+        ],
+        "cpe": [
+          "cpe:2.3:o:linux:linux_kernel"
+        ],
+        "kevMatch": [
+          "linux kernel"
+        ],
+        "strict": true
+      },
+      {
+        "id": "openjdk",
+        "name": "Java / OpenJDK",
+        "rh": [
+          "java-1.8.0-openjdk",
+          "java-11-openjdk",
+          "java-17-openjdk",
+          "java-21-openjdk",
+          "java-25-openjdk"
+        ],
+        "cpe": [
+          "cpe:2.3:a:oracle:openjdk"
+        ],
+        "kevMatch": [
+          "openjdk|oracle java"
+        ]
+      },
+      {
+        "id": "openssl",
+        "name": "OpenSSL",
+        "rh": [
+          "openssl"
+        ],
+        "cpe": [
+          "cpe:2.3:a:openssl:openssl"
+        ],
+        "kevMatch": [
+          "\\bopenssl\\b"
+        ]
+      },
+      {
+        "id": "openssh",
+        "name": "OpenSSH",
+        "rh": [
+          "openssh"
+        ],
+        "cpe": [
+          "cpe:2.3:a:openbsd:openssh"
+        ],
+        "kevMatch": [
+          "openssh"
+        ]
+      },
+      {
+        "id": "httpd",
+        "name": "Apache httpd",
+        "rh": [
+          "httpd"
+        ],
+        "cpe": [
+          "cpe:2.3:a:apache:http_server"
+        ],
+        "kevMatch": [
+          "apache http server|apache httpd"
+        ]
+      },
+      {
+        "id": "ansible",
+        "name": "Ansible",
+        "rh": [
+          "ansible-core",
+          "ansible"
+        ],
+        "cpe": [
+          "cpe:2.3:a:redhat:ansible",
+          "cpe:2.3:a:redhat:ansible-core"
+        ],
+        "kevMatch": [
+          "\\bansible\\b"
+        ]
+      },
+      {
+        "id": "freeipa",
+        "name": "FreeIPA / IdM",
+        "rh": [
+          "ipa",
+          "freeipa",
+          "389-ds-base",
+          "sssd"
+        ],
+        "cpe": [
+          "cpe:2.3:a:freeipa:freeipa"
+        ],
+        "kevMatch": [
+          "freeipa|identity management"
+        ]
+      },
+      {
+        "id": "pylibs",
+        "name": "Python libs",
+        "rh": [
+          "python-jinja2",
+          "python-requests",
+          "python-urllib3",
+          "python-cryptography",
+          "python-setuptools"
+        ],
+        "cpe": [
+          "cpe:2.3:a:palletsprojects:jinja",
+          "cpe:2.3:a:python:requests",
+          "cpe:2.3:a:python:urllib3",
+          "cpe:2.3:a:cryptography.io:cryptography"
+        ],
+        "kevMatch": [
+          "jinja|urllib3|python requests"
+        ]
+      },
+      {
+        "id": "sudo",
+        "name": "sudo",
+        "rh": [
+          "sudo"
+        ],
+        "cpe": [
+          "cpe:2.3:a:sudo_project:sudo"
+        ],
+        "kevMatch": [
+          "\\bsudo\\b"
+        ]
+      },
+      {
+        "id": "glibc",
+        "name": "glibc",
+        "rh": [
+          "glibc"
+        ],
+        "cpe": [
+          "cpe:2.3:a:gnu:glibc"
+        ],
+        "kevMatch": [
+          "glibc|gnu c library"
+        ]
+      },
+      {
+        "id": "systemd",
+        "name": "systemd",
+        "rh": [
+          "systemd"
+        ],
+        "cpe": [
+          "cpe:2.3:a:systemd_project:systemd"
+        ],
+        "kevMatch": [
+          "systemd"
+        ]
+      },
+      {
+        "id": "bind",
+        "name": "BIND DNS",
+        "rh": [
+          "bind",
+          "bind9.18"
+        ],
+        "cpe": [
+          "cpe:2.3:a:isc:bind"
+        ],
+        "kevMatch": [
+          "\\bisc\\b.*bind|\\bbind\\b"
+        ]
+      },
+      {
+        "id": "postgresql",
+        "name": "PostgreSQL",
+        "rh": [
+          "postgresql"
+        ],
+        "cpe": [
+          "cpe:2.3:a:postgresql:postgresql"
+        ],
+        "kevMatch": [
+          "postgresql"
+        ]
+      },
+      {
+        "id": "keycloak",
+        "name": "Keycloak",
+        "rh": [
+          "keycloak",
+          "rhbk"
+        ],
+        "cpe": [
+          "cpe:2.3:a:redhat:keycloak"
+        ],
+        "kevMatch": [
+          "keycloak"
+        ]
+      }
+    ]
+  },
+  "siteUrl": "https://jo83work-cloud.github.io/joenews-web/"
 }

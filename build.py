@@ -275,6 +275,32 @@ def render(data: dict, out: Path) -> None:
     (out / "data.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
 
 
+def security_step(cfg: dict, out: Path) -> None:
+    """Vulnerability data changes slowly and NVD is rate-limited: rebuild hourly, else reuse the live copy."""
+    import os
+    from security import build_security
+    fresh = None
+    force = os.environ.get("GITHUB_EVENT_NAME") in ("push", "workflow_dispatch") or time.gmtime().tm_min < 30
+    if not force and cfg.get("siteUrl"):
+        try:
+            prev = json.loads(fetch(cfg["siteUrl"].rstrip("/") + "/security.json"))
+            if time.time() - prev.get("generated", 0) < 75 * 60:
+                fresh = prev
+                print("security: reusing data from", time.strftime("%H:%M UTC", time.gmtime(prev["generated"])))
+        except Exception as e:
+            print("security: no previous copy (", str(e)[:60], ")")
+    if fresh is None:
+        print("security: collecting…")
+        fresh = build_security(cfg["security"])
+        print(f"security: {len(fresh['items'])} CVEs kept, {len(fresh['errors'])} source errors")
+        for e in fresh["errors"][:15]:
+            print("  !", e)
+    (out / "security.json").write_text(json.dumps(fresh, ensure_ascii=False), encoding="utf-8")
+    tpl = (HERE / "security.html").read_text(encoding="utf-8")
+    payload = json.dumps(fresh, ensure_ascii=False).replace("</", "<\\/")
+    (out / "security.html").write_text(tpl.replace("__DATA__", payload), encoding="utf-8")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default=str(HERE / "config.json"))
@@ -283,6 +309,8 @@ def main():
     cfg = json.loads(Path(a.config).read_text(encoding="utf-8"))
     data = build(cfg)
     render(data, Path(a.out))
+    if "security" in cfg:
+        security_step(cfg, Path(a.out))
     n = sum(len(s["items"]) for s in data["sections"])
     print(f"built {n} stories in {len(data['sections'])} sections; {len(data['errors'])} feed errors; "
           f"{data['promosHidden']} promotions hidden")

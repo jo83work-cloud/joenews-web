@@ -21,7 +21,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -29,7 +29,9 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Fetch, rank and render
+      - name: Fetch, rank and render (news + security)
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}   # optional; without it NVD is just slower
         run: python build.py --out _site
 
       - uses: actions/upload-pages-artifact@v3
