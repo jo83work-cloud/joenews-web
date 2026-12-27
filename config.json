@@ -116,8 +116,11 @@
       "color": "#D4703A",
       "feeds": [
         {
-          "name": "Planet OpenStack",
-          "url": "https://planet.openstack.org/rss20.xml"
+          "name": "OpenStack.org",
+          "gnews": "site",
+          "q": "openstack.org",
+          "region": "US",
+          "lang": "en"
         },
         {
           "name": "OpenInfra Foundation",
@@ -298,7 +301,10 @@
         },
         {
           "name": "Politico Europe",
-          "url": "https://www.politico.eu/feed/"
+          "gnews": "site",
+          "q": "politico.eu",
+          "region": "GB",
+          "lang": "en"
         },
         {
           "name": "France 24 Europe",
