@@ -128,7 +128,7 @@ let read = new Set(LS.get("read", []));
 const STOP = new Set(("the and for with from that this after over into about says said will have has are was were its new " +
   "more than how why what who but not you your out amid news live het een van voor met naar niet ook die dat zijn wordt").split(" "));
 const GENERIC = new Set(["tamil","nadu","chennai","india","indian","belgium","belgian","brussels","flanders","europe",
-  "european","world","news","today","proximus","telecom","2026","2027"]);
+  "european","world","news","today","proximus","telecom","vmware","red","hat","openstack","linux","rhel","2026","2027"]);
 const tokens = t => new Set(t.toLowerCase().split(/[^\p{L}\p{N}_]+/u).filter(w => w.length > 2 && !STOP.has(w)));
 const key = s => s.split(/ – | · | - /)[0].trim().toLowerCase();
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));

@@ -44,15 +44,141 @@
       ]
     },
     {
-      "id": "infra",
-      "title": "Infrastructure & Cloud",
-      "emoji": "🖥️",
-      "color": "#4F7C8A",
+      "id": "redhat",
+      "title": "Red Hat",
+      "emoji": "🎩",
+      "color": "#C0453A",
       "feeds": [
         {
           "name": "Red Hat Blog",
           "url": "https://www.redhat.com/en/rss/blog"
         },
+        {
+          "name": "Red Hat Developer",
+          "url": "https://developers.redhat.com/blog/feed"
+        },
+        {
+          "name": "Red Hat · RHEL · OpenShift · Ansible",
+          "gnews": "search",
+          "q": "\"Red Hat\" OR RHEL OR OpenShift OR \"Ansible Automation Platform\"",
+          "region": "US",
+          "lang": "en"
+        },
+        {
+          "name": "Red Hat business & IBM",
+          "gnews": "search",
+          "q": "\"Red Hat\" IBM OR earnings OR acquisition OR partnership",
+          "region": "US",
+          "lang": "en"
+        }
+      ]
+    },
+    {
+      "id": "vmware",
+      "title": "VMware",
+      "emoji": "🧱",
+      "color": "#4A8FC9",
+      "feeds": [
+        {
+          "name": "VMware · vSphere · VCF",
+          "gnews": "search",
+          "q": "VMware OR vSphere OR \"VMware Cloud Foundation\" OR VCF",
+          "region": "US",
+          "lang": "en"
+        },
+        {
+          "name": "Broadcom VMware licensing",
+          "gnews": "search",
+          "q": "Broadcom VMware licensing OR pricing OR customers OR migration",
+          "region": "US",
+          "lang": "en"
+        },
+        {
+          "name": "VMware in Europe",
+          "gnews": "search",
+          "q": "VMware Broadcom Europe OR CISPE OR EU",
+          "region": "GB",
+          "lang": "en"
+        },
+        {
+          "name": "Virtualization Review",
+          "gnews": "site",
+          "q": "virtualizationreview.com",
+          "region": "US",
+          "lang": "en"
+        }
+      ]
+    },
+    {
+      "id": "openstack",
+      "title": "OpenStack",
+      "emoji": "☁️",
+      "color": "#D4703A",
+      "feeds": [
+        {
+          "name": "Planet OpenStack",
+          "url": "https://planet.openstack.org/rss20.xml"
+        },
+        {
+          "name": "OpenInfra Foundation",
+          "gnews": "site",
+          "q": "openinfra.org",
+          "region": "US",
+          "lang": "en"
+        },
+        {
+          "name": "Superuser (OpenInfra)",
+          "gnews": "site",
+          "q": "superuser.openinfra.org",
+          "region": "US",
+          "lang": "en"
+        },
+        {
+          "name": "OpenStack news",
+          "gnews": "search",
+          "q": "OpenStack OR \"Red Hat OpenStack\" OR \"OpenStack Services on OpenShift\"",
+          "region": "US",
+          "lang": "en"
+        }
+      ]
+    },
+    {
+      "id": "linux",
+      "title": "Linux",
+      "emoji": "🐧",
+      "color": "#5E8F5A",
+      "feeds": [
+        {
+          "name": "LWN.net",
+          "url": "https://lwn.net/headlines/rss"
+        },
+        {
+          "name": "Phoronix",
+          "url": "https://www.phoronix.com/rss.php"
+        },
+        {
+          "name": "9to5Linux",
+          "url": "https://9to5linux.com/feed"
+        },
+        {
+          "name": "kernel.org releases",
+          "url": "https://www.kernel.org/feeds/kdist.xml"
+        },
+        {
+          "name": "Linux kernel & distros",
+          "gnews": "search",
+          "q": "\"Linux kernel\" OR Fedora OR Debian OR Ubuntu OR AlmaLinux OR \"Rocky Linux\"",
+          "region": "US",
+          "lang": "en"
+        }
+      ]
+    },
+    {
+      "id": "infra",
+      "title": "Infrastructure & Cloud",
+      "emoji": "🖥️",
+      "color": "#4F7C8A",
+      "feeds": [
         {
           "name": "Kubernetes Blog",
           "url": "https://kubernetes.io/feed.xml"
@@ -62,17 +188,6 @@
           "url": "https://thenewstack.io/feed/"
         },
         {
-          "name": "Phoronix",
-          "url": "https://www.phoronix.com/rss.php"
-        },
-        {
-          "name": "OpenInfra / OpenStack",
-          "gnews": "site",
-          "region": "US",
-          "lang": "en",
-          "q": "openinfra.org"
-        },
-        {
           "name": "Data Center Dynamics",
           "gnews": "site",
           "region": "GB",
@@ -80,25 +195,11 @@
           "q": "datacenterdynamics.com"
         },
         {
-          "name": "RHEL · Ansible · OpenShift",
-          "gnews": "search",
-          "region": "US",
-          "lang": "en",
-          "q": "RHEL OR \"Red Hat\" OR Ansible OR OpenShift"
-        },
-        {
-          "name": "VMware · OpenStack · Kubernetes",
-          "gnews": "search",
-          "region": "US",
-          "lang": "en",
-          "q": "\"VMware\" Broadcom OR OpenStack OR Kubernetes"
-        },
-        {
           "name": "Platform engineering",
           "gnews": "search",
           "region": "US",
           "lang": "en",
-          "q": "\"platform engineering\" OR \"infrastructure as code\" OR \"private cloud\""
+          "q": "\"platform engineering\" OR \"infrastructure as code\" OR \"private cloud\" OR Kubernetes"
         }
       ]
     },
